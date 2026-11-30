@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patitas Felices | Tienda de mascotas</title>
+<style>
+  :root { --verde:#2e9e83; --oscuro:#16423a; --claro:#f1faf7; --naranja:#ff8a3d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: system-ui, sans-serif; background:var(--claro); color:var(--oscuro); padding-bottom:90px; }
+  header { background:var(--verde); color:#fff; text-align:center; padding:56px 20px; border-radius:0 0 40px 40px; }
+  header h1 { font-size:2.4rem; }
+  header p { margin-top:10px; opacity:.92; }
+  header a { display:inline-block; margin-top:20px; background:var(--naranja); color:#fff; padding:12px 26px; border-radius:30px; text-decoration:none; font-weight:700; }
+  .servicios { max-width:1000px; margin:30px auto 0; padding:0 20px; display:flex; gap:12px; flex-wrap:wrap; justify-content:center; }
+  .servicios span { background:#fff; padding:10px 18px; border-radius:30px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  section { max-width:1000px; margin:0 auto; padding:30px 20px; }
+  h2 { margin-bottom:18px; }
+  .filtros { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .filtros button { border:2px solid var(--verde); background:#fff; color:var(--verde); padding:8px 18px; border-radius:20px; font-weight:600; cursor:pointer; }
+  .filtros button.activo { background:var(--verde); color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:18px; }
+  .card { background:#fff; border-radius:20px; padding:20px; text-align:center; box-shadow:0 4px 14px rgba(0,0,0,.08); }
+  .card .emoji { font-size:3.2rem; }
+  .card h3 { margin:10px 0 4px; font-size:1.02rem; }
+  .card p { color:#5f7a73; font-size:.86rem; min-height:36px; }
+  .precio { font-weight:700; color:var(--naranja); margin:8px 0; }
+  .card button { background:var(--verde); color:#fff; border:none; padding:10px 18px; border-radius:20px; font-weight:600; cursor:pointer; }
+  .card button:hover { background:var(--oscuro); }
+  #carrito { position:fixed; bottom:0; left:0; right:0; background:#fff; box-shadow:0 -4px 14px rgba(0,0,0,.15); padding:12px 20px; display:none; }
+  #carrito .fila { max-width:1000px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  #pedir { background:#25d366; color:#fff; border:none; padding:12px 22px; border-radius:30px; font-weight:700; font-size:1rem; cursor:pointer; }
+  footer { text-align:center; padding:24px; color:#5f7a73; font-size:.85rem; }
+  /* Botón flotante de WhatsApp y botón de catálogo */
+  .flotante { position:fixed; right:18px; bottom:90px; width:56px; height:56px; border-radius:50%; background:#25d366; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.8rem; text-decoration:none; box-shadow:0 4px 12px rgba(0,0,0,.3); z-index:10; }
+  header a.secundario { background:transparent; border:2px solid #fff; color:#fff; margin-left:10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐾 Patitas Felices</h1>
+  <p>Todo lo que tu perro o gato necesita, en un solo lugar.</p>
+  <a href="#tienda">Ver productos</a>
+  <a id="btn-catalogo" class="secundario" href="#" target="_blank" style="display:none">Ver catálogo</a>
+</header>
+
+<div class="servicios">
+  <span>🚚 Domicilio el mismo día</span>
+  <span>🛁 Peluquería canina</span>
+  <span>🩺 Asesoría veterinaria</span>
+</div>
+
+<section id="tienda">
+  <h2>Nuestra tienda</h2>
+  <div class="filtros" id="filtros"></div>
+  <div class="grid" id="productos"></div>
+</section>
+
+<footer>© 2026 Patitas Felices · Pedidos por WhatsApp</footer>
+
+<a id="flotante" class="flotante" href="#" target="_blank" aria-label="Escribir por WhatsApp">💬</a>
+
+<div id="carrito">
+  <div class="fila">
+    <span id="resumen"></span>
+    <button id="pedir">Pedir por WhatsApp</button>
+  </div>
+</div>
+
+<script>
+  // CAMBIA ESTE NÚMERO por el del cliente (con indicativo de país, sin + ni espacios)
+  const WHATSAPP = "573000000000";
+  // Enlace del catálogo de WhatsApp Business (déjalo vacío "" si no lo tienes)
+  const CATALOGO = "";
+  document.getElementById("flotante").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero información")}`;
+  if (CATALOGO) { const b = document.getElementById("btn-catalogo"); b.href = CATALOGO; b.style.display = "inline-block"; }
+
+  const productos = [
+    { id:1, cat:"Alimento", nombre:"Concentrado perro adulto 4 kg", desc:"Con pollo y arroz.",          precio:68000, emoji:"🐶" },
+    { id:2, cat:"Alimento", nombre:"Concentrado gato 3 kg",         desc:"Sabor salmón, todas las razas.", precio:59000, emoji:"🐱" },
+    { id:3, cat:"Juguetes", nombre:"Pelota con sonido",             desc:"Resistente, para perros.",    precio:12000, emoji:"🎾" },
+    { id:4, cat:"Juguetes", nombre:"Ratón con catnip",              desc:"Diversión para tu gato.",     precio:9000,  emoji:"🐭" },
+    { id:5, cat:"Accesorios", nombre:"Collar ajustable",            desc:"Tallas S, M y L.",            precio:18000, emoji:"🦴" },
+    { id:6, cat:"Accesorios", nombre:"Cama acolchada",              desc:"Suave y lavable.",            precio:75000, emoji:"🛏️" },
+    { id:7, cat:"Higiene", nombre:"Shampoo hipoalergénico",         desc:"Para piel sensible, 250 ml.", precio:22000, emoji:"🧴" },
+    { id:8, cat:"Higiene", nombre:"Arena sanitaria 5 kg",           desc:"Control de olores.",          precio:25000, emoji:"🧺" }
+  ];
+
+  const carrito = {};
+  let filtro = "Todos";
+  const fmt = n => "$" + n.toLocaleString("es-CO");
+
+  // Botones de filtro por categoría
+  const cats = ["Todos", ...new Set(productos.map(p => p.cat))];
+  function dibujarFiltros() {
+    document.getElementById("filtros").innerHTML = cats.map(c =>
+      `<button class="${c === filtro ? "activo" : ""}" onclick="filtrar('${c}')">${c}</button>`).join("");
+  }
+  function filtrar(c) { filtro = c; dibujarFiltros(); dibujarProductos(); }
+
+  function dibujarProductos() {
+    document.getElementById("productos").innerHTML = productos
+      .filter(p => filtro === "Todos" || p.cat === filtro)
+      .map(p => `
+        <div class="card">
+          <div class="emoji">${p.emoji}</div>
+          <h3>${p.nombre}</h3>
+          <p>${p.desc}</p>
+          <div class="precio">${fmt(p.precio)}</div>
+          <button onclick="agregar(${p.id})">Agregar</button>
+        </div>`).join("");
+  }
+
+  function agregar(id) {
+    carrito[id] = (carrito[id] || 0) + 1;
+    let items = 0, total = 0;
+    productos.forEach(p => { const c = carrito[p.id] || 0; items += c; total += c * p.precio; });
+    document.getElementById("carrito").style.display = items ? "block" : "none";
+    document.getElementById("resumen").textContent = `${items} producto(s) · Total ${fmt(total)}`;
+  }
+
+  // Arma el mensaje y abre WhatsApp
+  document.getElementById("pedir").addEventListener("click", () => {
+    let total = 0;
+    let msg = "Hola, quiero hacer este pedido:\n";
+    productos.forEach(p => {
+      const c = carrito[p.id] || 0;
+      if (c) { msg += `- ${c} x ${p.nombre} (${fmt(c * p.precio)})\n`; total += c * p.precio; }
+    });
+    msg += `\nTotal: ${fmt(total)}\nDirección de entrega: `;
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank");
+  });
+
+  dibujarFiltros();
+  dibujarProductos();
+</script>
+</body>
+</html>
